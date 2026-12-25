@@ -34,7 +34,7 @@ public class WMeteorWindow extends WWindow implements MeteorWidget {
 
         @Override
         protected void onRender(GuiRenderer renderer, double mouseX, double mouseY, double delta) {
-            renderer.quad(this, theme().accentColor.get());
+            renderer.quad(this, new meteordevelopment.meteorclient.utils.render.color.Color(225, 75, 168), theme().accentColor.get());
         }
     }
 }
