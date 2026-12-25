@@ -85,6 +85,8 @@ public class WMeteorModule extends WPressable implements MeteorWidget {
             renderer.quad(x, y + height * (1 - animationProgress2), theme.scale(3), height * animationProgress2,
                 new Color(255, 105, 190));
         }
+        renderer.quad(this.x, this.y + this.height - theme.scale(0.5), this.width, theme.scale(0.5),
+            new Color(255, 255, 255, 18));
 
         double x = this.x + pad;
         double w = width - pad * 2;
