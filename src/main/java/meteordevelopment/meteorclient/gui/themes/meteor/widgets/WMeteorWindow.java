@@ -26,8 +26,12 @@ public class WMeteorWindow extends WWindow implements MeteorWidget {
             renderer.quad(x, y + header.height, width, height - header.height,
                 new meteordevelopment.meteorclient.utils.render.color.Color(19, 17, 29, 238));
         }
-        renderer.boxLines(x, y, width, height,
-            new meteordevelopment.meteorclient.utils.render.color.Color(125, 78, 158, 105));
+        var outline = new meteordevelopment.meteorclient.utils.render.color.Color(125, 78, 158, 105);
+        double outlineWidth = theme().scale(1);
+        renderer.quad(x, y, width, outlineWidth, outline);
+        renderer.quad(x, y + height - outlineWidth, width, outlineWidth, outline);
+        renderer.quad(x, y, outlineWidth, height, outline);
+        renderer.quad(x + width - outlineWidth, y, outlineWidth, height, outline);
     }
 
     private class WMeteorHeader extends WHeader {
