@@ -11,6 +11,7 @@ import meteordevelopment.meteorclient.gui.themes.meteor.MeteorWidget;
 import meteordevelopment.meteorclient.gui.utils.AlignmentX;
 import meteordevelopment.meteorclient.gui.widgets.pressable.WPressable;
 import meteordevelopment.meteorclient.systems.modules.Module;
+import meteordevelopment.meteorclient.utils.render.color.Color;
 import net.minecraft.util.Mth;
 
 import static com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT;
@@ -73,12 +74,19 @@ public class WMeteorModule extends WPressable implements MeteorWidget {
         animationProgress2 += delta * 6 * (module.isActive() ? 1 : -1);
         animationProgress2 = Mth.clamp(animationProgress2, 0, 1);
 
+        if (mouseOver && animationProgress1 == 0) {
+            renderer.quad(this, new Color(255, 255, 255, 12));
+        }
         if (animationProgress1 > 0) {
-            renderer.quad(x, y, width * animationProgress1, height, theme.moduleBackground.get());
+            renderer.quad(x, y, width * animationProgress1, height,
+                new Color(222, 74, 164, 210), new Color(126, 78, 220, 210));
         }
         if (animationProgress2 > 0) {
-            renderer.quad(x, y + height * (1 - animationProgress2), theme.scale(2), height * animationProgress2, theme.accentColor.get());
+            renderer.quad(x, y + height * (1 - animationProgress2), theme.scale(3), height * animationProgress2,
+                new Color(255, 105, 190));
         }
+        renderer.quad(this.x, this.y + this.height - theme.scale(0.5), this.width, theme.scale(0.5),
+            new Color(255, 255, 255, 18));
 
         double x = this.x + pad;
         double w = width - pad * 2;
