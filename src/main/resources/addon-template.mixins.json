@@ -1,0 +1,18 @@
+{
+  "required": true,
+  "package": "com.example.addon.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "client": [
+    "ExampleMixin",
+    "CapeLayerMixin",
+    "AbstractClientPlayerCapeMixin",
+    "AntiInvisMixin",
+    "NoTextureRotationMixin",
+    "HandledScreenAccessor",
+    "EnchantTableUseMixin",
+    "UiUtilsContainerMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}
