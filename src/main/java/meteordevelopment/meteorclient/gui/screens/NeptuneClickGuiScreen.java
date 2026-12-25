@@ -44,13 +44,8 @@ public class NeptuneClickGuiScreen extends TabScreen {
 
     @Override
     public void initWidgets() {
-        searchBox = theme.textBox("", "Search modules...") {
-            @Override
-            protected void onCalculateSize() {
-                super.onCalculateSize();
-                width = theme.scale(190);
-            }
-        };
+        searchBox = theme.textBox("", "Search modules...");
+        searchBox.minWidth = 190;
         searchBox.action = () -> {
             if (categoryGrid != null) categoryGrid.refresh(searchBox.get());
         };
