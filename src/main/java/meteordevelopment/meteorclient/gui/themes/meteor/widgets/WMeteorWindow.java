@@ -23,8 +23,11 @@ public class WMeteorWindow extends WWindow implements MeteorWidget {
     @Override
     protected void onRender(GuiRenderer renderer, double mouseX, double mouseY, double delta) {
         if (expanded || animProgress > 0) {
-            renderer.quad(x, y + header.height, width, height - header.height, theme().backgroundColor.get());
+            renderer.quad(x, y + header.height, width, height - header.height,
+                new meteordevelopment.meteorclient.utils.render.color.Color(19, 17, 29, 238));
         }
+        renderer.boxLines(x, y, width, height,
+            new meteordevelopment.meteorclient.utils.render.color.Color(125, 78, 158, 105));
     }
 
     private class WMeteorHeader extends WHeader {
