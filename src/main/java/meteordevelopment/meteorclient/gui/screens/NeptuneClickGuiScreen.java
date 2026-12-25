@@ -1,0 +1,111 @@
+/*
+ * This file is part of the Meteor Client distribution (https://github.com/MeteorDevelopment/meteor-client).
+ * Copyright (c) Meteor Development.
+ */
+
+package meteordevelopment.meteorclient.gui.screens;
+
+import meteordevelopment.meteorclient.MeteorClient;
+import meteordevelopment.meteorclient.gui.GuiTheme;
+import meteordevelopment.meteorclient.gui.GuiThemes;
+import meteordevelopment.meteorclient.gui.tabs.TabScreen;
+import meteordevelopment.meteorclient.gui.tabs.Tabs;
+import meteordevelopment.meteorclient.gui.utils.Cell;
+import meteordevelopment.meteorclient.gui.widgets.containers.WContainer;
+import meteordevelopment.meteorclient.gui.widgets.containers.WWindow;
+import meteordevelopment.meteorclient.systems.config.Config;
+import meteordevelopment.meteorclient.systems.modules.Category;
+import meteordevelopment.meteorclient.systems.modules.Module;
+import meteordevelopment.meteorclient.systems.modules.Modules;
+import net.minecraft.client.gui.screens.Screen;
+
+import java.util.ArrayList;
+import java.util.List;
+
+import static meteordevelopment.meteorclient.utils.Utils.getWindowHeight;
+import static meteordevelopment.meteorclient.utils.Utils.getWindowWidth;
+
+public class NeptuneClickGuiScreen extends TabScreen {
+    private CategoryGrid categoryGrid;
+
+    public NeptuneClickGuiScreen(GuiTheme theme) {
+        super(theme, Tabs.get().getFirst());
+    }
+
+    public static void open(GuiTheme theme) {
+        NeptuneClickGuiScreen screen = new NeptuneClickGuiScreen(theme);
+        screen.addDirect(theme.topBar()).top().centerX();
+        MeteorClient.mc.gui.setScreen(screen);
+    }
+
+    @Override
+    public void initWidgets() {
+        categoryGrid = add(new CategoryGrid()).widget();
+    }
+
+    @Override
+    public boolean toClipboard() {
+        return false;
+    }
+
+    @Override
+    public boolean fromClipboard() {
+        return false;
+    }
+
+    private final class CategoryGrid extends WContainer {
+        private final List<WWindow> windows = new ArrayList<>();
+
+        @Override
+        public void init() {
+            for (Category category : Modules.loopCategories()) {
+                List<Module> modules = new ArrayList<>();
+                for (Module module : Modules.get().getGroup(category)) {
+                    if (!Config.get().hiddenModules.get().contains(module)) modules.add(module);
+                }
+                if (modules.isEmpty()) continue;
+
+                WWindow panel = theme.window(category.name);
+                panel.id = "neptune-clickgui-" + category.name;
+                panel.padding = 0;
+                panel.spacing = 0;
+                panel.minWidth = theme.scale(184);
+                panel.view.maxHeight = getWindowHeight() - theme.scale(112);
+                panel.view.scrollOnlyWhenMouseOver = true;
+                panel.view.hasScrollBar = true;
+                panel.view.spacing = 0;
+
+                for (Module module : modules) {
+                    panel.add(theme.module(module)).expandX();
+                }
+
+                windows.add(panel);
+                add(panel);
+            }
+        }
+
+        @Override
+        protected void onCalculateWidgetPositions() {
+            double pad = theme.scale(7);
+            double minColumnWidth = theme.scale(198);
+            int columns = Math.max(1, Math.min(5, (int) ((getWindowWidth() - pad) / minColumnWidth)));
+            double columnWidth = (getWindowWidth() - pad * (columns + 1)) / columns;
+            double[] columnHeights = new double[columns];
+
+            for (Cell<?> cell : cells) {
+                int column = 0;
+                for (int i = 1; i < columns; i++) {
+                    if (columnHeights[i] < columnHeights[column]) column = i;
+                }
+
+                cell.x = pad + column * (columnWidth + pad);
+                cell.y = pad + columnHeights[column];
+                cell.width = columnWidth;
+                cell.height = cell.widget().height;
+                cell.alignWidget();
+
+                columnHeights[column] += cell.height + pad;
+            }
+        }
+    }
+}
