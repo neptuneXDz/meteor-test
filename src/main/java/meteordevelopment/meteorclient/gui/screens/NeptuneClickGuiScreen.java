@@ -15,6 +15,7 @@ import meteordevelopment.meteorclient.gui.utils.Cell;
 import meteordevelopment.meteorclient.gui.widgets.containers.WContainer;
 import meteordevelopment.meteorclient.gui.widgets.WWidget;
 import meteordevelopment.meteorclient.gui.widgets.containers.WWindow;
+import meteordevelopment.meteorclient.gui.widgets.input.WTextBox;
 import meteordevelopment.meteorclient.systems.config.Config;
 import meteordevelopment.meteorclient.systems.modules.Category;
 import meteordevelopment.meteorclient.systems.modules.Module;
@@ -29,6 +30,7 @@ import static meteordevelopment.meteorclient.utils.Utils.getWindowWidth;
 
 public class NeptuneClickGuiScreen extends TabScreen {
     private CategoryGrid categoryGrid;
+    private WTextBox searchBox;
 
     public NeptuneClickGuiScreen(GuiTheme theme) {
         super(theme, Tabs.get().getFirst());
@@ -42,6 +44,18 @@ public class NeptuneClickGuiScreen extends TabScreen {
 
     @Override
     public void initWidgets() {
+        searchBox = theme.textBox("", "Search modules...") {
+            @Override
+            protected void onCalculateSize() {
+                super.onCalculateSize();
+                width = theme.scale(190);
+            }
+        };
+        searchBox.action = () -> {
+            if (categoryGrid != null) categoryGrid.refresh(searchBox.get());
+        };
+        addDirect(searchBox).top().right().padTop(8).padRight(8);
+
         categoryGrid = add(new CategoryGrid()).widget();
     }
 
@@ -76,13 +90,26 @@ public class NeptuneClickGuiScreen extends TabScreen {
 
     private final class CategoryGrid extends WContainer {
         private final List<WWindow> windows = new ArrayList<>();
+        private String filter = "";
+
+        private void refresh(String query) {
+            filter = query.trim().toLowerCase(java.util.Locale.ROOT);
+            clear();
+            windows.clear();
+            init();
+            invalidate();
+            NeptuneClickGuiScreen.this.invalidate();
+        }
 
         @Override
         public void init() {
             for (Category category : Modules.loopCategories()) {
                 List<Module> modules = new ArrayList<>();
                 for (Module module : Modules.get().getGroup(category)) {
-                    if (!Config.get().hiddenModules.get().contains(module)) modules.add(module);
+                    if (!Config.get().hiddenModules.get().contains(module)
+                        && (filter.isEmpty() || module.title.toLowerCase(java.util.Locale.ROOT).contains(filter))) {
+                        modules.add(module);
+                    }
                 }
                 if (modules.isEmpty()) continue;
 
@@ -136,7 +163,7 @@ public class NeptuneClickGuiScreen extends TabScreen {
                 }
 
                 cell.x = pad + column * (columnWidth + pad);
-                cell.y = pad + columnHeights[column];
+                cell.y = theme.scale(34) + pad + columnHeights[column];
                 cell.width = columnWidth;
                 cell.height = window.height;
                 cell.alignWidget();
