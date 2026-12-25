@@ -8,12 +8,11 @@ package meteordevelopment.meteorclient.gui.screens;
 import meteordevelopment.meteorclient.MeteorClient;
 import meteordevelopment.meteorclient.gui.GuiTheme;
 import meteordevelopment.meteorclient.gui.renderer.GuiRenderer;
-import meteordevelopment.meteorclient.gui.GuiThemes;
 import meteordevelopment.meteorclient.gui.tabs.TabScreen;
 import meteordevelopment.meteorclient.gui.tabs.Tabs;
 import meteordevelopment.meteorclient.gui.utils.Cell;
-import meteordevelopment.meteorclient.gui.widgets.containers.WContainer;
 import meteordevelopment.meteorclient.gui.widgets.WWidget;
+import meteordevelopment.meteorclient.gui.widgets.containers.WContainer;
 import meteordevelopment.meteorclient.gui.widgets.containers.WWindow;
 import meteordevelopment.meteorclient.gui.widgets.input.WTextBox;
 import meteordevelopment.meteorclient.systems.config.Config;
@@ -24,6 +23,7 @@ import net.minecraft.world.item.ItemStack;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 import static meteordevelopment.meteorclient.utils.Utils.getWindowHeight;
 import static meteordevelopment.meteorclient.utils.Utils.getWindowWidth;
@@ -88,7 +88,7 @@ public class NeptuneClickGuiScreen extends TabScreen {
         private String filter = "";
 
         private void refresh(String query) {
-            filter = query.trim().toLowerCase(java.util.Locale.ROOT);
+            filter = query.trim().toLowerCase(Locale.ROOT);
             clear();
             windows.clear();
             init();
@@ -96,13 +96,26 @@ public class NeptuneClickGuiScreen extends TabScreen {
             NeptuneClickGuiScreen.this.invalidate();
         }
 
+        private boolean matchesSearch(Module module) {
+            if (filter.isEmpty()) return true;
+
+            if (module.title.toLowerCase(Locale.ROOT).contains(filter)
+                || module.name.toLowerCase(Locale.ROOT).contains(filter)
+                || module.description.toLowerCase(Locale.ROOT).contains(filter)) return true;
+
+            for (String alias : module.aliases) {
+                if (alias.toLowerCase(Locale.ROOT).contains(filter)) return true;
+            }
+
+            return false;
+        }
+
         @Override
         public void init() {
             for (Category category : Modules.loopCategories()) {
                 List<Module> modules = new ArrayList<>();
                 for (Module module : Modules.get().getGroup(category)) {
-                    if (!Config.get().hiddenModules.get().contains(module)
-                        && (filter.isEmpty() || module.title.toLowerCase(java.util.Locale.ROOT).contains(filter))) {
+                    if (!Config.get().hiddenModules.get().contains(module) && matchesSearch(module)) {
                         modules.add(module);
                     }
                 }
