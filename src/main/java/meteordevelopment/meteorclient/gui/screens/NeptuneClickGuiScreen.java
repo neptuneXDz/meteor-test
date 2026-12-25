@@ -93,6 +93,20 @@ public class NeptuneClickGuiScreen extends TabScreen {
             double[] columnHeights = new double[columns];
 
             for (Cell<?> cell : cells) {
+                WWindow window = (WWindow) cell.widget();
+                var config = theme.getWindowConfig(window.id);
+
+                // Keep user-positioned panels where they were dragged.
+                // Only panels without saved coordinates participate in auto-layout.
+                if (config.x != -1 && config.y != -1) {
+                    cell.x = config.x;
+                    cell.y = config.y;
+                    cell.width = columnWidth;
+                    cell.height = window.height;
+                    cell.alignWidget();
+                    continue;
+                }
+
                 int column = 0;
                 for (int i = 1; i < columns; i++) {
                     if (columnHeights[i] < columnHeights[column]) column = i;
@@ -101,7 +115,7 @@ public class NeptuneClickGuiScreen extends TabScreen {
                 cell.x = pad + column * (columnWidth + pad);
                 cell.y = pad + columnHeights[column];
                 cell.width = columnWidth;
-                cell.height = cell.widget().height;
+                cell.height = window.height;
                 cell.alignWidget();
 
                 columnHeights[column] += cell.height + pad;
